@@ -7,6 +7,7 @@ import com.phc.bff_agendador_tarefas.business.dto.in.UsuarioDTORequest;
 import com.phc.bff_agendador_tarefas.business.dto.out.EnderecoDTOResponse;
 import com.phc.bff_agendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.phc.bff_agendador_tarefas.business.dto.out.UsuarioDTOResponse;
+import com.phc.bff_agendador_tarefas.business.dto.out.ViaCepDTOResponse;
 import com.phc.bff_agendador_tarefas.infra.client.UsuarioClient;
 import org.springframework.stereotype.Service;
 
@@ -53,6 +54,10 @@ public class UsuarioService {
     }
 
     public TelefoneDTOResponse cadastroTelefone(String token, TelefoneDTORequest telefoneDTO) {
-       return usuarioClient.cadastroTelefone(token, telefoneDTO);
+        return usuarioClient.cadastroTelefone(token, telefoneDTO);
+    }
+
+    public ViaCepDTOResponse buscarEnderecoPorCep(String cep) {
+        return usuarioClient.buscarDadosCep(cep);
     }
 }

@@ -7,6 +7,7 @@ import com.phc.bff_agendador_tarefas.business.dto.in.UsuarioDTORequest;
 import com.phc.bff_agendador_tarefas.business.dto.out.EnderecoDTOResponse;
 import com.phc.bff_agendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.phc.bff_agendador_tarefas.business.dto.out.UsuarioDTOResponse;
+import com.phc.bff_agendador_tarefas.business.dto.out.ViaCepDTOResponse;
 import com.phc.bff_agendador_tarefas.business.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -27,7 +28,7 @@ public class UsuarioController {
     @PostMapping
     @Operation(summary = "Salvar Usuários", description = "Cria um novo usuário")
     @ApiResponse(responseCode = "200", description = "Usuário salvo com sucesso")
-    @ApiResponse(responseCode = "400", description = "Usuário já cadastrado")
+    @ApiResponse(responseCode = "409", description = "Usuário já cadastrado")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<UsuarioDTOResponse> salvarUsuario(@RequestBody UsuarioDTORequest usuarioDTO) {
         return ResponseEntity.ok(usuarioService.salvarUsuario(usuarioDTO));
@@ -45,7 +46,8 @@ public class UsuarioController {
     @GetMapping
     @Operation(summary = "Buscar Usuários por email", description = "Busca os dados do usuário cadastrado")
     @ApiResponse(responseCode = "200", description = "Usuário encontrado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<UsuarioDTOResponse> buscarUsuarioPorEmail(@RequestParam("email") String email,
                                                                     @RequestHeader("Authorization") String token) {
@@ -55,7 +57,8 @@ public class UsuarioController {
     @DeleteMapping("/{email}")
     @Operation(summary = "Apagar Usuários", description = "Apaga o usuário por email")
     @ApiResponse(responseCode = "200", description = "Usuário apagado")
-    @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<Void> deletarUsuarioPorEmail(@PathVariable String email, @RequestHeader("Authorization") String token) {
         usuarioService.deletarUsuarioPorEmail(email, token);
@@ -65,7 +68,8 @@ public class UsuarioController {
     @PutMapping
     @Operation(summary = "Atualizar Dados", description = "Atualiza os dados do usuário")
     @ApiResponse(responseCode = "200", description = "Usuário atualizado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Usuário não cadastrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não cadastrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<UsuarioDTOResponse> atualizaDadosUsuario(@RequestHeader("Authorization") String token, @RequestBody UsuarioDTORequest dto) {
         return ResponseEntity.ok(usuarioService.atualizaDadosUsuario(token, dto));
@@ -74,7 +78,8 @@ public class UsuarioController {
     @PutMapping("/endereco")
     @Operation(summary = "Atualizar Endereço", description = "Atualiza o endereço do usuário")
     @ApiResponse(responseCode = "200", description = "Endereço atualizado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<EnderecoDTOResponse> atualizaDadosEndereco(@RequestParam Long id, @RequestBody EnderecoDTORequest enderecoDTO,
                                                                      @RequestHeader("Authorization") String token) {
@@ -84,7 +89,8 @@ public class UsuarioController {
     @PutMapping("/telefone")
     @Operation(summary = "Atualizar Telefone", description = "Atualiza o telefone do usuário")
     @ApiResponse(responseCode = "200", description = "Telefone atualizado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<TelefoneDTOResponse> atualizaDadosTelefone(@RequestParam Long id, @RequestBody TelefoneDTORequest telefoneDTO,
                                                                      @RequestHeader("Authorization") String token) {
@@ -94,7 +100,8 @@ public class UsuarioController {
     @PostMapping("/endereco")
     @Operation(summary = "Salvar Endereço", description = "Cria um endereço para o usuário")
     @ApiResponse(responseCode = "200", description = "Endereço cadastrado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<EnderecoDTOResponse> cadastroEndereco(@RequestHeader("Authorization") String token, @RequestBody EnderecoDTORequest enderecoDTO) {
         return ResponseEntity.ok(usuarioService.cadastroEndereco(token, enderecoDTO));
@@ -103,10 +110,19 @@ public class UsuarioController {
     @PostMapping("/telefone")
     @Operation(summary = "Salvar Telefone", description = "Cria um telefone para o usuário")
     @ApiResponse(responseCode = "200", description = "Telefone cadastrado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "403", description = "Usuário não encontrado")
+    @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<TelefoneDTOResponse> cadastroTelefone(@RequestHeader("Authorization") String token, @RequestBody TelefoneDTORequest telefoneDTO) {
         return ResponseEntity.ok(usuarioService.cadastroTelefone(token, telefoneDTO));
     }
 
+    @GetMapping("/endereco/{cep}")
+    @Operation(summary = "Buscar Endereço", description = "Busca dados de endereço por CEP")
+    @ApiResponse(responseCode = "200", description = "Endereço retornado com sucesso")
+    @ApiResponse(responseCode = "400", description = "CEP inválido")
+    @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
+    public ResponseEntity<ViaCepDTOResponse> buscarDadosEndereco(@PathVariable("cep") String cep) {
+        return ResponseEntity.ok(usuarioService.buscarEnderecoPorCep(cep));
+    }
 }

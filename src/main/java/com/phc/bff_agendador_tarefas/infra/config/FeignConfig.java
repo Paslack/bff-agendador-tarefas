@@ -27,4 +27,9 @@ public class FeignConfig {
             }
         };
     }
+
+    @Bean
+    public FeignError feignError() {
+        return new FeignError();
+    }
 }
